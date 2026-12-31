@@ -14,6 +14,7 @@ import zipfile
 import time
 import re
 import subprocess
+import sysconfig
 import pathlib
 import warnings
 from collections import namedtuple
@@ -1393,6 +1394,13 @@ def test_use_correct_python_version_string(tmpdir, tmpdir_cwd, monkeypatch):
     assert cmd.config_vars['py_version_nodot'] == '310'
 
 
+@pytest.mark.skipif(
+    sys.platform == "darwin"
+    and sys.version_info < (3, 10)
+    and bool(sysconfig.get_config_var("PYTHONFRAMEWORK")),
+    reason="macOS framework Python <3.10: user site is lib/python, "
+    "posix_user scheme expects lib/pythonX.Y",
+)
 def test_editable_user_and_build_isolation(setup_context, monkeypatch, tmp_path):
     """`setup.py develop` should honor `--user` even under build isolation"""
 

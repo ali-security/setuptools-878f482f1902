@@ -55,6 +55,11 @@ def sample_project(tmp_path):
     cmd = ['git', 'clone', 'https://github.com/pypa/sampleproject']
     try:
         subprocess.check_call(cmd, cwd=str(tmp_path))
+        # pin to a 2023 commit; newer HEAD drops Python 3.8 support
+        subprocess.check_call(
+            ['git', 'checkout', '-q', '3fb1461c'],
+            cwd=str(tmp_path / 'sampleproject'),
+        )
     except Exception:
         pytest.skip("Unable to clone sampleproject")
     return tmp_path / 'sampleproject'
